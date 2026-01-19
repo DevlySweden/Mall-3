@@ -1,16 +1,353 @@
-# React + Vite
+## 0) GLOBAL RULES (MUST FOLLOW)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+- Treat this README as the only input source.
+- Do NOT invent missing values. If a field is empty, keep it empty.
+- Only JavaScript (no TypeScript).
+- React + Vite project.
+- Use plain CSS (no Tailwind). No extra libs.
+- Keep components reusable and content-driven (no company text hardcoded in components).
+- All visible website content must be written in Swedish when CONFIG.language.content is "sv-SE".
+- Must be responsive (mobile-first) and accessible.
+- ALL text/content files must be UTF-8 encoded (ÅÄÖ must render correctly).
+- Motion must respect prefers-reduced-motion.
+- Premium constraint: keep UI minimal. Avoid “app UI” patterns (glassy buttons, heavy cards, strong shadows).
+- No placeholder lorem content; use provided text only.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## 1) CONFIG (EDIT THIS PER COMPANY) — YAML
 
-## React Compiler
+**IMPORTANT:** Do not change the key names.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+language:
+  content: "sv-SE"
+  codeComments: "en"
 
-## Expanding the ESLint configuration
+company:
+  name: "Elektroshields"
+  domain: "elektroshields.se"
+  location: "Stockholm med kranskommuner och Stockholms skärgård"
+  tagline: "Elinstallationer av hög kvalitet"
+  description: "Elektroshields arbetar med elinstallationer för både privatpersoner och företag. Tjänsterna omfattar elinstallation, eldesign och ljusdesign, projektering, styrsystem, belysning samt energioptimering och energieffektivisering."
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+contact:
+  email: "info@elektroshields.se"
+  phone: "+46 70 717 10 60"
+
+branding:
+  accentColor: "#1f2933"
+  logoPath: "/src/assets/brand/logo.png"
+  fontFamily: "system" # allowed: system
+
+layout:
+  # WIDTHS (caps)
+  containerMaxWidthPx: 1360
+  wideContainerMaxWidthPx: 1760
+  fullBleedMaxWidthPx: 9999
+
+  # FLUID MODE (laptop-friendly)
+  containerFluidVw: 92
+  wideContainerFluidVw: 98
+  narrowContainerMaxWidthPx: 1120
+  narrowContainerFluidVw: 92
+
+  # VERTICAL RHYTHM
+  sectionPaddingYMobilePx: 72
+  sectionPaddingYDesktopPx: 104
+
+  # SHAPE / DEPTH
+  borderRadiusPx: 8
+  shadowStyle: "soft"
+  headerHeightPx: 72
+
+  # FLUID GUTTERS
+  gutterTight: "clamp(18px, 2.0vw, 44px)"
+  gutterStandard: "clamp(26px, 3.2vw, 80px)"
+  gutterWide: "clamp(34px, 4.8vw, 120px)"
+
+layoutUsage:
+  header:   { width: "wide",     gutter: "tight" }
+  hero:     { width: "standard", gutter: "wide" }
+  services: { width: "standard", gutter: "standard" }
+  projects: { width: "wide",     gutter: "tight" }
+  gallery:  { width: "wide",     gutter: "tight" }   # NEW
+  contact:  { width: "standard", gutter: "standard" }
+  footer:   { width: "wide",     gutter: "tight" }
+
+motion:
+  preset: "fade-up" # allowed: fade-up
+  durationMs: 520
+  staggerMs: 90
+
+hero:
+  imagePath: "/src/assets/brand/hero.jpg"
+  badge: "Elinstallation • Ljusdesign • Styrsystem • Projektering"
+  headline: "Elinstallationer av högsta kvalitet."
+  subtext: "För privatpersoner och företag i Stockholm med kranskommuner och Stockholms skärgård."
+  primaryAction: null
+  secondaryAction:
+    label: "Kontakta oss"
+    target: "contact"
+
+services:
+  presentation: "textual" # NOT cards
+  sectionTitle: "Tjänster"
+  sectionText: "Elinstallationer och tekniska lösningar med fokus på kvalitet, säkerhet och långsiktig funktion."
+  items:
+    - title: "Elinstallation"
+      desc: "Elinstallationer för både privatpersoner och företag, utförda enligt gällande regler och med hög yrkesstandard."
+    - title: "Eldesign & Ljusdesign"
+      desc: "Planering och utformning av el- och ljuslösningar anpassade efter funktion, estetik och energieffektivitet."
+    - title: "Projektering"
+      desc: "Strukturerad projektering som säkerställer rätt lösning från tidigt skede till färdig installation."
+    - title: "Styrsystem"
+      desc: "Installation och anpassning av styrsystem för belysning och tekniska funktioner i fastigheter."
+    - title: "Belysning"
+      desc: "Installation av funktionell och energieffektiv belysning för bostäder, kommersiella lokaler och industri."
+    - title: "Energioptimering"
+      desc: "Åtgärder för energioptimering och energieffektivisering genom smarta el- och belysningslösningar."
+
+projects:
+  sectionTitle: "Verksamhetsområden"
+  sectionText: "Vi arbetar med elinstallationer i olika miljöer, anpassade efter varje kunds behov och förutsättningar."
+  layout: "editorial-stack"
+  flow: "vertical"
+  widthPattern: ["wide", "narrow", "wide"]
+  maxItems: 3
+  imageDominance: "high"
+  cardStyle: "flat"
+  rhythm: "asymmetric" # IMPORTANT
+  items:
+    - title: "Privatbostäder"
+      meta: "Elinstallation • Belysning"
+      desc: "Elinstallationer och belysningslösningar för villor, lägenheter och fritidshus."
+      imagePath: "/src/assets/areas/private.jpg"
+    - title: "Företag & kommersiella lokaler"
+      meta: "Projektering • Styrsystem"
+      desc: "Tekniska el- och styrsystem anpassade för kontor, butiker och verksamhetslokaler."
+      imagePath: "/src/assets/areas/commercial.jpg"
+    - title: "Skärgård & specialmiljöer"
+      meta: "Installation • Driftssäkerhet"
+      desc: "Elinstallationer i krävande miljöer med fokus på driftsäkerhet och hållbarhet."
+      imagePath: "/src/assets/areas/archipelago.jpg"
+
+# NEW: iPhone/portrait image scroll section
+gallery:
+  sectionTitle: "Projektbilder"
+  sectionText: "Ett urval från jobb och miljöer vi arbetar i."
+  behavior:
+    scroll: "horizontal-snap"   # required behavior
+    imageFit: "cover"           # cover or contain
+    aspectRatio: "9/16"         # portrait iPhone format
+    cardMaxWidthPx: 360         # visual cap on desktop
+    cardMinWidthPx: 240         # mobile-friendly
+  images:
+    # Replace/add images as you like. These are examples and must exist as files.
+    - src: "/src/assets/gallery/01.jpg"
+      alt: "Elinstallation i pågående projekt"
+    - src: "/src/assets/gallery/02.jpg"
+      alt: "Belysning i trapphus"
+    - src: "/src/assets/gallery/03.jpg"
+      alt: "Styrsystem och teknik"
+    - src: "/src/assets/gallery/04.jpg"
+      alt: "Belysningslösning i bostad"
+    - src: "/src/assets/gallery/05.jpg"
+      alt: "Installation i specialmiljö"
+
+contactSection:
+  sectionTitle: "Kontakt"
+  sectionText: "Hör av dig med frågor eller underlag, så återkommer vi."
+  form:
+    enabled: true
+    submitBehavior: "mock"
+    fields:
+      nameLabel: "Namn"
+      emailLabel: "E-post"
+      messageLabel: "Meddelande"
+      namePlaceholder: "Ditt namn"
+      emailPlaceholder: "din@mail.se"
+      messagePlaceholder: "Berätta kort..."
+      submitText: "Skicka"
+    disclaimerText: "Formuläret är en mock just nu. Vi kopplar det till e-post/API senare."
+
+footer:
+  textTemplate: "© {YEAR} {COMPANY}. Alla rättigheter förbehållna."
+
+## 2) WEBSITE SPEC
+
+### Scope
+
+- Build a single-page website.
+- The site must feel premium: calm, minimal, consistent.
+- Portfolio-first: projects must look like a showcase, not app cards.
+- Section widths are controlled by layoutUsage (header/hero/services/projects/gallery/contact/footer).
+
+---
+
+### Sections (order is mandatory)
+
+1. Hero  
+2. Services  
+3. Verksamhetsområden  
+4. Projektbilder (Gallery) # NEW  
+5. Contact  
+6. Footer  
+
+---
+
+### Header behavior
+
+- Header is fixed.
+- Over hero: transparent background.
+- After scrolling more than 40px:
+  - Background becomes solid (white or near-white).
+  - Subtle shadow.
+  - Smooth transition 150ms–220ms.
+- Only ONE header CTA (Contact).
+
+---
+
+### Hero section
+
+- Full viewport height.
+- Large background image + dark overlay for readability.
+- Content: badge, headline, subtext.
+
+**CTA rules:**
+- No primary CTA in hero.
+- Optional secondary text-link/button that scrolls to Contact.
+
+Hero background (image + overlay) spans full width; only the text content follows `layoutUsage.hero`.
+
+---
+
+### Services section
+
+- Minimal grid/list.
+- No icons unless provided in content.
+- Uses motion preset with stagger.
+- Services should read as capabilities, not features.
+- No bordered cards; use typographic list/grid with subtle dividers.
+
+---
+
+### Verksamhetsområden (premium editorial)
+
+- Desktop: editorial stack (single column flow), with alternating image/text alignment and varying content widths.
+- Mobile: 1 column.
+- Area blocks must be large with generous spacing.
+- Image should dominate; text is short.
+- Hover: minimal (tiny translate + subtle overlay), avoid heavy shadows.
+- Area cards must not resemble UI cards.
+- They should feel editorial and content-first.
+- Area layout must avoid perfect symmetry.
+- Cards may vary slightly in vertical offset or spacing to create an editorial rhythm.
+
+---
+
+### Projektbilder (Gallery) — iPhone-format, bara bilder
+
+**Purpose:**  
+Show real-world project photos the way many contractors document work (portrait phone photos).
+
+**Layout:**
+- A horizontal scroll row of “portrait cards”.
+- Each card is a fixed portrait ratio (use CSS `aspect-ratio: 9 / 16`).
+- Cards must feel like photos, not UI cards: minimal border, no heavy shadows.
+- Use scroll snapping: mandatory snap on x-axis (snap to each photo).
+- Desktop should still allow horizontal scroll (trackpad/mouse wheel), and optionally “grab” cursor.
+
+**Content:**
+- Only images (no captions, no project titles, no cards).
+- Alt text is required for accessibility (from YAML).
+
+**Responsiveness:**
+- Mobile: cards take ~70–85% of viewport width (max width rules still apply).
+- Desktop: cap card width (use `gallery.behavior.cardMaxWidthPx`).
+
+**Motion:**
+- Subtle reveal on section intro only (title/text).
+- Do not animate each photo heavily.
+
+**Accessibility:**
+- Ensure keyboard users can reach the scroll area (e.g., focusable container).
+- Images must have alt text.
+- Respect `prefers-reduced-motion`.
+
+---
+
+### Contact section
+
+- Left: contact info.
+- Right: form (if enabled).
+- Form is calm and minimal.
+
+---
+
+### Typography + spacing constraints
+
+- Use layout config values for container width and section paddings.
+- Avoid strong borders, heavy shadows, glassmorphism.
+- Avoid rounded UI aesthetics. Corners must be subtle.
+
+---
+
+### Layout width rules
+
+- The site must use wide layouts to avoid a boxed “template” look.
+- Use `layout.wideContainerMaxWidthPx` for most sections (Header/Services/Projects/Gallery/Contact/Footer).
+- Hero background is full-bleed. Hero content uses `layoutUsage.hero` width/gutter.
+- Only constrain text blocks (paragraphs) for readability; do NOT center the entire section in a narrow container.
+- Background colors/gradients may span full width while content aligns to the wide container.
+- Avoid a single global container for all sections.
+- Each section must use `layoutUsage.{section}.width` and `.gutter`.
+- Implement gutters as fluid `clamp()` values from `layout.gutter*`.
+- Do not use pure `vw` widths for main content; use max-width containers + fluid gutters.
+- Wide content must cap at `layout.wideContainerMaxWidthPx` (do not expand beyond).
+- Do not make text paragraphs span the full wide width; keep long text blocks in standard/narrow.
+
+**Fluid container widths:**
+- `standard` uses `min(layout.containerMaxWidthPx, layout.containerFluidVw vw)`
+- `wide` uses `min(layout.wideContainerMaxWidthPx, layout.wideContainerFluidVw vw)`
+- `narrow` uses `min(layout.narrowContainerMaxWidthPx, layout.narrowContainerFluidVw vw)`
+
+---
+
+## 3) FILE MAP
+
+### Root
+- README.md
+- package.json
+- vite.config.js
+
+### Source structure
+src/
+- App.jsx
+- main.jsx
+
+src/content/
+- site.js
+- projects.js
+- gallery.js
+
+src/components/
+- Header.jsx
+- Hero.jsx
+- Services.jsx
+- Projects.jsx
+- Gallery.jsx
+- Contact.jsx
+- Footer.jsx
+
+src/hooks/
+- useScrollPosition.js
+- useReducedMotion.js
+
+src/styles/
+- global.css
+
+### Rules
+- All listed files must exist.
+- Components must import content from src/content/.
+- No company-specific strings hardcoded in components.
+- Styling in src/styles/global.css.
