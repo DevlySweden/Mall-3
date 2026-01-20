@@ -12,6 +12,8 @@
 - Motion must respect prefers-reduced-motion.
 - Premium constraint: keep UI minimal. Avoid “app UI” patterns (glassy buttons, heavy cards, strong shadows).
 - No placeholder lorem content; use provided text only.
+- If a component behavior is described in WEBSITE SPEC, the component MUST implement it exactly (no fallbacks).
+
 
 ---
 
@@ -19,6 +21,7 @@
 
 **IMPORTANT:** Do not change the key names.
 
+```yaml
 language:
   content: "sv-SE"
   codeComments: "en"
@@ -70,7 +73,7 @@ layoutUsage:
   hero:     { width: "standard", gutter: "wide" }
   services: { width: "standard", gutter: "standard" }
   projects: { width: "wide",     gutter: "tight" }
-  gallery:  { width: "wide",     gutter: "tight" }   # NEW
+  gallery:  { width: "narrow",   gutter: "tight" }
   contact:  { width: "standard", gutter: "standard" }
   footer:   { width: "wide",     gutter: "tight" }
 
@@ -135,14 +138,31 @@ projects:
 gallery:
   sectionTitle: "Projektbilder"
   sectionText: "Ett urval från jobb och miljöer vi arbetar i."
+
   behavior:
-    scroll: "horizontal-snap"   # required behavior
-    imageFit: "cover"           # cover or contain
-    aspectRatio: "9/16"         # portrait iPhone format
-    cardMaxWidthPx: 360         # visual cap on desktop
-    cardMinWidthPx: 240         # mobile-friendly
+    aspectRatio: "9/16"
+    imageFit: "cover"
+
+    # DESKTOP LAYOUT — HARD RULE
+    desktopColumns: 3          # MUST show exactly 3 cards
+    desktopPeek: false         # MUST NOT show partial cards
+
+    gapPx: 24                  # space between cards
+    edgePaddingPx: 24          # padding inside the rail
+
+    # Interaction
+    interaction: "arrows"
+    showArrowsDesktop: true
+
+    # Scrolling rules
+    scrollBehavior: "auto"
+    hideScrollbar: true
+
+    # Explicitly forbid scroll tricks
+    wheelToHorizontal: false
+    snapDesktop: "none"
+
   images:
-    # Replace/add images as you like. These are examples and must exist as files.
     - src: "/src/assets/gallery/01.jpg"
       alt: "Elinstallation i pågående projekt"
     - src: "/src/assets/gallery/02.jpg"
@@ -172,6 +192,7 @@ contactSection:
 
 footer:
   textTemplate: "© {YEAR} {COMPANY}. Alla rättigheter förbehållna."
+```
 
 ## 2) WEBSITE SPEC
 
@@ -248,31 +269,159 @@ Hero background (image + overlay) spans full width; only the text content follow
 ### Projektbilder (Gallery) — iPhone-format, bara bilder
 
 **Purpose:**  
-Show real-world project photos the way many contractors document work (portrait phone photos).
+Show real-world project photos (portrait phone photos) in a curated, premium rail.
 
-**Layout:**
-- A horizontal scroll row of “portrait cards”.
-- Each card is a fixed portrait ratio (use CSS `aspect-ratio: 9 / 16`).
-- Cards must feel like photos, not UI cards: minimal border, no heavy shadows.
-- Use scroll snapping: mandatory snap on x-axis (snap to each photo).
-- Desktop should still allow horizontal scroll (trackpad/mouse wheel), and optionally “grab” cursor.
-
-**Content:**
+**Content**
 - Only images (no captions, no project titles, no cards).
-- Alt text is required for accessibility (from YAML).
+- Alt text is required (from YAML).
 
-**Responsiveness:**
-- Mobile: cards take ~70–85% of viewport width (max width rules still apply).
-- Desktop: cap card width (use `gallery.behavior.cardMaxWidthPx`).
+**Layout**
+- Portrait cards: CSS `aspect-ratio: 9 / 16`.
+- Use `gallery.behavior.imageFit` for `object-fit` (default cover).
+- Spacing MUST use:
+  - `gallery.behavior.gapPx` as the horizontal gap between cards (px).
+  - `gallery.behavior.edgePaddingPx` as left/right padding inside the rail (px).
+- Scrollbars must be hidden or extremely subtle (use `gallery.behavior.hideScrollbar`).
+- Do NOT use scroll snapping on desktop.
+- Do NOT use clamp(), vw-based widths, or JS layout calculations for desktop card sizing.
 
-**Motion:**
-- Subtle reveal on section intro only (title/text).
-- Do not animate each photo heavily.
+**Desktop layout (MUST): exactly 3 cards**
+- On desktop, the gallery rail MUST display exactly 3 full cards.
+- Partial cards (peeking 4th card) are NOT allowed.
+- Card width MUST be calculated from the rail width using CSS only:
+  - `cardWidth = (100% - (2 × edgePadding) - (2 × gap)) / 3`
+  - In the formula above, 100% refers to the rail element’s content box width (the scroll container), not the section/container width.
+- This 3-column sizing MUST only apply at desktop breakpoint and above (e.g. min-width: 900px or equivalent).
 
-**Accessibility:**
-- Ensure keyboard users can reach the scroll area (e.g., focusable container).
-- Images must have alt text.
+**Edge fade (MUST, desktop)**
+- Use a subtle edge fade to indicate overflow.
+- Default: show ONLY a right-edge fade when the rail is not at the end.
+- When the user has scrolled away from the start, a very subtle left-edge fade may appear (optional), but it must be weaker than the right.
+- The fade must be a gradient overlay that sits above the rail background, not a blur/filter on the images.
+- Fade must NOT reduce image contrast heavily:
+  - Keep opacity low and the fade width narrow (around 40–80px).
+- The fade must not intercept pointer events (`pointer-events: none`).
+
+**Fade behavior (MUST)**
+- Right fade is visible when there is more content to the right.
+- Right fade disappears when at the end.
+- Left fade is hidden at the start (or extremely subtle).
+
+**CSS implementation (MUST)**
+- The rail MUST define CSS variables:
+  - `--g-cols` = `gallery.behavior.desktopColumns` (must be 3 on desktop)
+  - `--g-gap` = `gallery.behavior.gapPx` (px)
+  - `--g-edge` = `gallery.behavior.edgePaddingPx` (px)
+- Card width MUST be computed on the rail:
+  - `--g-cardW: calc((100% - (2 * var(--g-edge)) - ((var(--g-cols) - 1) * var(--g-gap))) / var(--g-cols))`
+- Each card MUST use:
+  - `flex: 0 0 var(--g-cardW)`
+
+**Desktop interaction (MUST): Rail + arrows**
+- Primary navigation on desktop MUST be left/right arrow buttons (from `gallery.behavior.interaction: "arrows"`).
+- Arrows must be real `button` elements with `aria-label` (accessible).
+- Arrow controls (MUST, desktop):
+  - Arrow buttons must be positioned OUTSIDE the rail (not on top of photos).
+  - Place them vertically centered relative to the rail.
+  - Buttons must be minimal: no heavy shadow, subtle border or no border, small icon with generous hit area.
+  - States:
+    - Default: slightly muted.
+    - Hover: slightly stronger.
+    - Disabled at the start/end: low opacity and not clickable.
+- Clicking an arrow scrolls exactly ONE card per click:
+  - step MUST equal `cardWidth + gap`.
+  - step MUST be derived from the rendered layout (recommended: measure the first card width via `getBoundingClientRect().width` + gap).
+- The rail element itself must NOT have smooth scrolling:
+  - Force `scroll-behavior: auto` on the rail (use `gallery.behavior.scrollBehavior: "auto"`).
+- The arrow click may use smooth behavior ONLY for that click:
+  - `rail.scrollBy({ left: step, behavior: "smooth" })`
+  - Respect `prefers-reduced-motion`: if reduced motion is enabled, use `behavior: "auto"`.
+
+  **Arrow controls (MUST, desktop — Variant 1: circular outline)**
+
+- Arrow buttons MUST use a circular shape (no square or rectangular buttons).
+- Buttons MUST be positioned OUTSIDE the rail, on the light background.
+- Vertically center arrows relative to the gallery rail.
+
+**Visual style (MUST)**
+- Shape: perfect circle.
+- Hit area: 40–44px diameter.
+- Icon size: ~14–16px.
+- Background:
+  - Subtle, semi-transparent light background (not solid white).
+  - Must not feel like a “box”.
+- Border:
+  - Thin outline (≈1px) with low-to-medium contrast.
+  - Outline must provide visibility even in bright environments (e.g. sunlight).
+- Icon:
+  - Dark, readable arrow icon.
+  - Must maintain sufficient contrast against the background.
+
+**States**
+- Default:
+  - Calm and slightly muted.
+- Hover:
+  - Slightly stronger outline and icon contrast.
+- Disabled (start/end of rail):
+  - Very low opacity (≈20–30%).
+  - Not clickable.
+  - Still visible (do not hide).
+
+**Behavior**
+- Arrows MUST scroll exactly ONE card per click.
+- Arrow clicks MAY use smooth scrolling.
+- The rail itself MUST NOT use smooth scrolling.
+
+**Accessibility**
+- Arrows MUST be real `<button>` elements.
+- Provide `aria-label` (e.g. “Scroll left”, “Scroll right”).
+- Visible focus state is required (subtle but clear).
+- Buttons must be keyboard operable.
+
+**Restrictions**
+- Do NOT use shadows, glass effects, or heavy backgrounds.
+- Do NOT place arrows on top of images.
+- Do NOT use square or rounded-rectangle buttons.
+
+**Arrow visibility tuning (MUST — fine adjustment)**
+
+- Arrow buttons MUST remain visually subtle but clearly discoverable in bright environments (e.g. laptop in sunlight).
+- Increase perceived contrast slightly compared to the base state:
+  - Outline contrast MUST be strong enough to remain visible on a light background.
+  - Background opacity MUST be subtle but not fully transparent.
+- Do NOT increase button size to achieve visibility.
+- Do NOT use shadows or glow effects.
+
+**Arrow positioning (MUST — refinement)**
+- Arrow buttons MUST be positioned slightly closer to the rail than the default:
+  - Reduce horizontal distance between arrow and rail by a small amount (≈10–16px).
+- Arrows must still remain outside the rail and not overlap images.
+
+**Disabled state refinement (MUST)**
+- Disabled arrows MUST remain visible as a contextual indicator.
+- Disabled state MUST:
+  - Keep the circular outline visible.
+  - Reduce opacity clearly, but not to invisibility.
+- Disabled arrows MUST NOT be hidden or removed from layout.
+
+
+
+**Forbidden behaviors (desktop)**
+- Do NOT implement wheel-to-horizontal translation.
+- Do NOT add wheel event handlers for the gallery.
+- Do NOT use scroll snapping on desktop (`scroll-snap-type` must not be set on desktop).
+- Do NOT apply `scroll-behavior: smooth` to the rail element itself.
+
+**Accessibility**
+- The rail must be focusable (e.g., `tabIndex=0`) so keyboard users can reach it.
+- Arrow buttons must be keyboard-operable and have visible focus states.
+- Images must have meaningful alt text.
 - Respect `prefers-reduced-motion`.
+
+**Premium constraints**
+- Cards must feel like photos, not UI cards: minimal border, no heavy shadows, subtle corner radius only.
+- Keep arrow buttons minimal (small, calm, non-glassy). Disabled state at start/end is required.
+
 
 ---
 
